@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
                             PrismTab.UPDATES -> UpdatesAndSettingsTabContent(SamplePrismCatalogue, themeMode, glassStyle, { themeMode = it }, { glassStyle = it }, { Toast.makeText(this@MainActivity, "Rewarded Ad (Milestone 5)", Toast.LENGTH_SHORT).show() }, { Toast.makeText(this@MainActivity, "Buy Coffee / UPI (Milestone 5)", Toast.LENGTH_SHORT).show() }, { selectedApp = it })
                             PrismTab.SEARCH -> SearchTabContent(SamplePrismCatalogue) { selectedApp = it }
                         }
-                        AppleFloatingLiquidDock(currentTab, glassStyle, { currentTab = it }, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp))
+                        AppleIos26LiquidDock(currentTab, glassStyle, { currentTab = it }, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp))
                     }
                 }
             }
