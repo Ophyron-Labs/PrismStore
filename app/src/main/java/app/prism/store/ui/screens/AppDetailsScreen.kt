@@ -18,14 +18,14 @@ import androidx.compose.ui.unit.*
 import app.prism.store.ui.theme.*
 
 @Composable
-fun AppDetailsScreen(app: PrismApp, glassStyle: GlassStyle, onBack: () -> Unit, onDownloadClick: () -> Unit, onShareClick: () -> Unit) {
+fun AppDetailsScreen(app: PrismApp, onBack: () -> Unit, onDownloadClick: () -> Unit, onShareClick: () -> Unit) {
     val colors = LocalPrismColors.current
     val scrollState = rememberScrollState()
     val showStickyHeader by remember { derivedStateOf { scrollState.value > 240 } }
     var expandNotes by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize().background(colors.canvasBackground)) {
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(scrollState).padding(top = 84.dp, bottom = 44.dp)) {
+        Column(modifier = Modifier.fillMaxSize().verticalScroll(scrollState).padding(top = 62.dp, bottom = 44.dp)) {
             Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Box(modifier = Modifier.size(118.dp).clip(RoundedCornerShape(26.dp)).background(Brush.linearGradient(listOf(Color(0xFF2C2C2E), Color(0xFF141416)))).border(0.4.dp, colors.hairlineDivider, RoundedCornerShape(26.dp)), contentAlignment = Alignment.Center) {
                     Text(app.name.take(1), fontSize = 46.sp, fontWeight = FontWeight.Bold, color = Color.White)
@@ -93,7 +93,7 @@ fun AppDetailsScreen(app: PrismApp, glassStyle: GlassStyle, onBack: () -> Unit, 
         }
 
         // Sticky Blurred Glass Top Bar (Exact Apple Store Scroll Header)
-        PrismGlassSurface(glassStyle, Modifier.align(Alignment.TopCenter).fillMaxWidth(), 0.dp, 0.dp) {
+        PrismFrostedSurface(Modifier.align(Alignment.TopCenter).fillMaxWidth(), 0.dp, 0.dp) {
             Row(modifier = Modifier.fillMaxWidth().statusBarsPadding().height(50.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 TextButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBackIos, "Back", tint = colors.appleBlue, modifier = Modifier.size(18.dp))

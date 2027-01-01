@@ -19,39 +19,46 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             var themeMode by remember { mutableStateOf(AppThemeMode.LIGHT) }
-            var glassStyle by remember { mutableStateOf(GlassStyle.LIQUID_GLASS) }
-            var currentTab by remember { mutableStateOf(PrismTab.TODAY) }
+            var currentTab by remember { mutableStateOf(PrismTab.HOME) }
             var selectedApp by remember { mutableStateOf<PrismApp?>(null) }
+            var showSettingsOrProfile by remember { mutableStateOf(false) }
 
-            // Handle Android System Back Gesture / Button properly
-            BackHandler(enabled = selectedApp != null || currentTab != PrismTab.TODAY) {
-                if (selectedApp != null) {
-                    selectedApp = null
-                } else if (currentTab != PrismTab.TODAY) {
-                    currentTab = PrismTab.TODAY
+            BackHandler(enabled = selectedApp != null || showSettingsOrProfile || currentTab != PrismTab.HOME) {
+                when {
+                    selectedApp != null -> selectedApp = null
+                    showSettingsOrProfile -> showSettingsOrProfile = false
+                    currentTab != PrismTab.HOME -> currentTab = PrismTab.HOME
                 }
             }
-
             PrismStoreTheme(themeMode = themeMode) {
                 val colors = LocalPrismColors.current
-                if (selectedApp != null) {
-                    AppDetailsScreen(
+                when {
+                    selectedApp != null -> AppDetailsScreen(
                         app = selectedApp!!,
-                        glassStyle = glassStyle,
                         onBack = { selectedApp = null },
                         onDownloadClick = { Toast.makeText(this, "Downloading ${selectedApp!!.name}...", Toast.LENGTH_SHORT).show() },
                         onShareClick = { Toast.makeText(this, "Sharing ${selectedApp!!.name}", Toast.LENGTH_SHORT).show() }
                     )
-                } else {
-                    Box(modifier = Modifier.fillMaxSize().background(colors.canvasBackground)) {
+                    showSettingsOrProfile -> SettingsAndProfileScreen(
+                        themeMode = themeMode,
+                        onThemeChange = { themeMode = it },
+                        onWatchAdSupport = { Toast.makeText(this, "Rewarded Ad (Milestone 5)", Toast.LENGTH_SHORT).show() },
+                        onBuyCoffee = { Toast.makeText(this, "Buy Coffee / UPI (Milestone 5)", Toast.LENGTH_SHORT).show() },
+                        onBack = { showSettingsOrProfile = false }
+                    )
+                    else -> Box(modifier = Modifier.fillMaxSize().background(colors.canvasBackground)) {
                         when (currentTab) {
-                            PrismTab.TODAY -> TodayTabContent(SamplePrismCatalogue, glassStyle, { glassStyle = if (glassStyle == GlassStyle.LIQUID_GLASS) GlassStyle.FROSTED_GLASS else GlassStyle.LIQUID_GLASS }, { currentTab = PrismTab.UPDATES }, { selectedApp = it })
+                            PrismTab.HOME -> HomeTabContent(SamplePrismCatalogue, { showSettingsOrProfile = true }, { showSettingsOrProfile = true }, { selectedApp = it })
                             PrismTab.APPS -> AppsTabContent(SamplePrismCatalogue) { selectedApp = it }
                             PrismTab.ORBIT -> OrbitTabContent { Toast.makeText(this@MainActivity, "Added: $it", Toast.LENGTH_SHORT).show() }
-                            PrismTab.UPDATES -> UpdatesAndSettingsTabContent(SamplePrismCatalogue, themeMode, glassStyle, { themeMode = it }, { glassStyle = it }, { Toast.makeText(this@MainActivity, "Rewarded Ad (Milestone 5)", Toast.LENGTH_SHORT).show() }, { Toast.makeText(this@MainActivity, "Buy Coffee / UPI (Milestone 5)", Toast.LENGTH_SHORT).show() }, { selectedApp = it })
-                            PrismTab.SEARCH -> SearchTabContent(SamplePrismCatalogue) { selectedApp = it }
+                            PrismTab.UPDATES -> UpdatesOnlyTabContent(SamplePrismCatalogue) { selectedApp = it }
+                            PrismTab.SEARCH -> SearchTabContent(SamplePrismCatalogue, { showSettingsOrProfile = true }, { selectedApp = it })
                         }
-                        AppleIos26LiquidDock(currentTab, glassStyle, { currentTab = it }, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp))
+                        AppleFrostedDock(
+                            selectedTab = currentTab,
+                            onSelectTab = { currentTab = it },
+                            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp)
+                        )
                     }
                 }
             }
