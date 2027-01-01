@@ -1,5 +1,6 @@
 package app.prism.store.ui.theme
 
+import android.os.Build
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,11 +25,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeChild
-import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
-import dev.chrisbanes.haze.materials.HazeMaterials
 
-@OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 fun PrismGlassCard(
     hazeState: HazeState,
@@ -44,7 +41,6 @@ fun PrismGlassCard(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
-    // Fluid spring bounce for Liquid Glass vs smooth scale for Frosted Glass
     val scale by animateFloatAsState(
         targetValue = if (isPressed) {
             if (glassStyle == GlassStyle.LIQUID_GLASS) 0.965f else 0.988f
@@ -57,7 +53,6 @@ fun PrismGlassCard(
         label = "prism_card_scale"
     )
 
-    // Subtle specular reflection sweep for Liquid Glass
     val infiniteTransition = rememberInfiniteTransition(label = "liquid_sheen")
     val sheenX by infiniteTransition.animateFloat(
         initialValue = -150f,
@@ -71,18 +66,18 @@ fun PrismGlassCard(
 
     val borderBrush = if (glassStyle == GlassStyle.LIQUID_GLASS) {
         Brush.linearGradient(
-            colors = listOf(colors.specularRimStart, colors.specularRimEnd, colors.specularRimStart.copy(alpha = 0.4f))
+            colors = listOf(colors.specularRimStart, colors.specularRimEnd, colors.specularRimStart.copy(alpha = 0.5f))
         )
     } else {
         Brush.linearGradient(
-            colors = listOf(colors.specularRimStart.copy(alpha = 0.5f), colors.specularRimEnd)
+            colors = listOf(colors.specularRimStart.copy(alpha = 0.45f), colors.specularRimEnd)
         )
     }
 
     val surfaceFill = if (glassStyle == GlassStyle.LIQUID_GLASS) {
-        colors.glassTint.copy(alpha = colors.glassTint.alpha * 0.72f)
+        colors.glassTint.copy(alpha = 0.78f)
     } else {
-        colors.glassTint
+        colors.glassBlurContainer.copy(alpha = 0.92f)
     }
 
     Column(
@@ -92,16 +87,12 @@ fun PrismGlassCard(
                 scaleY = scale
             }
             .shadow(
-                elevation = if (colors.canvasBackground == Color(0xFFF6F7F9)) 6.dp else 0.dp,
+                elevation = if (colors.canvasBackground == Color(0xFFF6F7F9)) 8.dp else 2.dp,
                 shape = shape,
-                ambientColor = Color.Black.copy(alpha = 0.06f),
-                spotColor = Color.Black.copy(alpha = 0.08f)
+                ambientColor = Color.Black.copy(alpha = 0.08f),
+                spotColor = Color.Black.copy(alpha = 0.10f)
             )
             .clip(shape)
-            .hazeChild(
-                state = hazeState,
-                style = HazeMaterials.ultraThin(containerColor = colors.glassBlurContainer)
-            )
             .background(surfaceFill)
             .drawWithContent {
                 drawContent()
@@ -109,7 +100,7 @@ fun PrismGlassCard(
                     drawRect(
                         brush = Brush.linearGradient(
                             colors = listOf(
-                                Color.White.copy(alpha = 0.14f),
+                                Color.White.copy(alpha = 0.22f),
                                 Color.Transparent
                             ),
                             start = Offset(sheenX, 0f),
@@ -119,7 +110,7 @@ fun PrismGlassCard(
                 }
             }
             .border(
-                width = if (glassStyle == GlassStyle.LIQUID_GLASS) 1.2.dp else 0.8.dp,
+                width = if (glassStyle == GlassStyle.LIQUID_GLASS) 1.3.dp else 0.8.dp,
                 brush = borderBrush,
                 shape = shape
             )

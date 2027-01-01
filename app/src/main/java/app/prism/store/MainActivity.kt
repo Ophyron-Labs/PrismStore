@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
@@ -18,11 +17,8 @@ import dev.chrisbanes.haze.HazeState
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
-            // Default Theme: Crisp Light Mode (switchable to Dark & OLED)
             var themeMode by remember { mutableStateOf(AppThemeMode.LIGHT) }
-            // Default Glass: Liquid Glass (switchable to Frosted Glass)
             var glassStyle by remember { mutableStateOf(GlassStyle.LIQUID_GLASS) }
             var currentTab by remember { mutableStateOf(PrismTab.HOME) }
             var selectedApp by remember { mutableStateOf<PrismApp?>(null) }
@@ -53,7 +49,7 @@ class MainActivity : ComponentActivity() {
                                 glassStyle = glassStyle,
                                 onToggleGlassStyle = {
                                     glassStyle = if (glassStyle == GlassStyle.LIQUID_GLASS) GlassStyle.FROSTED_GLASS else GlassStyle.LIQUID_GLASS
-                                    Toast.makeText(this@MainActivity, "Switched to ${glassStyle.name}", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(this@MainActivity, "Mode: ${glassStyle.name}", Toast.LENGTH_SHORT).show()
                                 },
                                 onOpenSupport = { currentTab = PrismTab.SETTINGS },
                                 onAppClick = { selectedApp = it }
@@ -81,8 +77,8 @@ class MainActivity : ComponentActivity() {
                                 hazeState = hazeState,
                                 onThemeChange = { themeMode = it },
                                 onGlassStyleChange = { glassStyle = it },
-                                onWatchAdSupport = { Toast.makeText(this@MainActivity, "Rewarded Ad will load here (Milestone 5)", Toast.LENGTH_SHORT).show() },
-                                onBuyCoffee = { Toast.makeText(this@MainActivity, "Buy Me a Coffee / UPI link (Milestone 5)", Toast.LENGTH_SHORT).show() }
+                                onWatchAdSupport = { Toast.makeText(this@MainActivity, "Rewarded Ad (Milestone 5)", Toast.LENGTH_SHORT).show() },
+                                onBuyCoffee = { Toast.makeText(this@MainActivity, "Buy Coffee / UPI (Milestone 5)", Toast.LENGTH_SHORT).show() }
                             )
                         }
 
