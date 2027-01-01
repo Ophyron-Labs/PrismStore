@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.prism.store.ui.screens.*
 import app.prism.store.ui.theme.*
-import dev.chrisbanes.haze.HazeState
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -20,78 +19,29 @@ class MainActivity : ComponentActivity() {
         setContent {
             var themeMode by remember { mutableStateOf(AppThemeMode.LIGHT) }
             var glassStyle by remember { mutableStateOf(GlassStyle.LIQUID_GLASS) }
-            var currentTab by remember { mutableStateOf(PrismTab.HOME) }
+            var currentTab by remember { mutableStateOf(PrismTab.TODAY) }
             var selectedApp by remember { mutableStateOf<PrismApp?>(null) }
 
             PrismStoreTheme(themeMode = themeMode) {
                 val colors = LocalPrismColors.current
-                val hazeState = remember { HazeState() }
-
                 if (selectedApp != null) {
                     AppDetailsScreen(
                         app = selectedApp!!,
                         glassStyle = glassStyle,
                         onBack = { selectedApp = null },
-                        onDownloadClick = {
-                            Toast.makeText(this, "Preparing download for ${selectedApp!!.name}...", Toast.LENGTH_SHORT).show()
-                        }
+                        onDownloadClick = { Toast.makeText(this, "Downloading ${selectedApp!!.name}...", Toast.LENGTH_SHORT).show() },
+                        onShareClick = { Toast.makeText(this, "Sharing ${selectedApp!!.name}", Toast.LENGTH_SHORT).show() }
                     )
                 } else {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(colors.canvasBackground)
-                    ) {
+                    Box(modifier = Modifier.fillMaxSize().background(colors.canvasBackground)) {
                         when (currentTab) {
-                            PrismTab.HOME -> HomeTabContent(
-                                apps = SamplePrismCatalogue,
-                                hazeState = hazeState,
-                                glassStyle = glassStyle,
-                                onToggleGlassStyle = {
-                                    glassStyle = if (glassStyle == GlassStyle.LIQUID_GLASS) GlassStyle.FROSTED_GLASS else GlassStyle.LIQUID_GLASS
-                                    Toast.makeText(this@MainActivity, "Mode: ${glassStyle.name}", Toast.LENGTH_SHORT).show()
-                                },
-                                onOpenSupport = { currentTab = PrismTab.SETTINGS },
-                                onAppClick = { selectedApp = it }
-                            )
-                            PrismTab.EXPLORE -> ExploreTabContent(
-                                apps = SamplePrismCatalogue,
-                                hazeState = hazeState,
-                                glassStyle = glassStyle,
-                                onAppClick = { selectedApp = it }
-                            )
-                            PrismTab.ORBIT -> OrbitTabContent(
-                                hazeState = hazeState,
-                                glassStyle = glassStyle,
-                                onTrackRepo = { Toast.makeText(this@MainActivity, "Added: $it", Toast.LENGTH_SHORT).show() }
-                            )
-                            PrismTab.MY_APPS -> MyAppsTabContent(
-                                apps = SamplePrismCatalogue,
-                                hazeState = hazeState,
-                                glassStyle = glassStyle,
-                                onAppClick = { selectedApp = it }
-                            )
-                            PrismTab.SETTINGS -> SettingsAndSupportTabContent(
-                                themeMode = themeMode,
-                                glassStyle = glassStyle,
-                                hazeState = hazeState,
-                                onThemeChange = { themeMode = it },
-                                onGlassStyleChange = { glassStyle = it },
-                                onWatchAdSupport = { Toast.makeText(this@MainActivity, "Rewarded Ad (Milestone 5)", Toast.LENGTH_SHORT).show() },
-                                onBuyCoffee = { Toast.makeText(this@MainActivity, "Buy Coffee / UPI (Milestone 5)", Toast.LENGTH_SHORT).show() }
-                            )
+                            PrismTab.TODAY -> TodayTabContent(SamplePrismCatalogue, glassStyle, { glassStyle = if (glassStyle == GlassStyle.LIQUID_GLASS) GlassStyle.FROSTED_GLASS else GlassStyle.LIQUID_GLASS }, { currentTab = PrismTab.UPDATES }, { selectedApp = it })
+                            PrismTab.APPS -> AppsTabContent(SamplePrismCatalogue) { selectedApp = it }
+                            PrismTab.ORBIT -> OrbitTabContent { Toast.makeText(this@MainActivity, "Added: $it", Toast.LENGTH_SHORT).show() }
+                            PrismTab.UPDATES -> UpdatesAndSettingsTabContent(SamplePrismCatalogue, themeMode, glassStyle, { themeMode = it }, { glassStyle = it }, { Toast.makeText(this@MainActivity, "Rewarded Ad (Milestone 5)", Toast.LENGTH_SHORT).show() }, { Toast.makeText(this@MainActivity, "Buy Coffee / UPI (Milestone 5)", Toast.LENGTH_SHORT).show() }, { selectedApp = it })
+                            PrismTab.SEARCH -> SearchTabContent(SamplePrismCatalogue) { selectedApp = it }
                         }
-
-                        FloatingGlassDock(
-                            selectedTab = currentTab,
-                            hazeState = hazeState,
-                            glassStyle = glassStyle,
-                            onSelectTab = { currentTab = it },
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .navigationBarsPadding()
-                                .padding(horizontal = 20.dp, vertical = 14.dp)
-                        )
+                        AppleFloatingLiquidDock(currentTab, glassStyle, { currentTab = it }, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp))
                     }
                 }
             }
