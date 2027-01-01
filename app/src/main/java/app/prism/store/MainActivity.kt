@@ -3,6 +3,7 @@ package app.prism.store
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -21,6 +22,15 @@ class MainActivity : ComponentActivity() {
             var glassStyle by remember { mutableStateOf(GlassStyle.LIQUID_GLASS) }
             var currentTab by remember { mutableStateOf(PrismTab.TODAY) }
             var selectedApp by remember { mutableStateOf<PrismApp?>(null) }
+
+            // Handle Android System Back Gesture / Button properly
+            BackHandler(enabled = selectedApp != null || currentTab != PrismTab.TODAY) {
+                if (selectedApp != null) {
+                    selectedApp = null
+                } else if (currentTab != PrismTab.TODAY) {
+                    currentTab = PrismTab.TODAY
+                }
+            }
 
             PrismStoreTheme(themeMode = themeMode) {
                 val colors = LocalPrismColors.current

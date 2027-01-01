@@ -31,7 +31,7 @@ fun AppleStoreAppRow(app: PrismApp, onClick: () -> Unit) {
     val colors = LocalPrismColors.current
     Column(modifier = Modifier.fillMaxWidth().clickable { onClick() }) {
         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Box(modifier = Modifier.size(62.dp).clip(RoundedCornerShape(15.dp)).background(Brush.linearGradient(listOf(Color(0xFF2C2C2E), Color(0xFF141416)))).border(0.5.dp, colors.hairlineDivider, RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.size(60.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(Color(0xFF2C2C2E), Color(0xFF141416)))).border(0.5.dp, colors.hairlineDivider, RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) {
                 Text(app.name.take(1), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White)
             }
             Column(modifier = Modifier.weight(1f)) {
@@ -40,11 +40,11 @@ fun AppleStoreAppRow(app: PrismApp, onClick: () -> Unit) {
                 Spacer(modifier = Modifier.height(2.dp))
                 Text("${app.sourceProvider} • ${app.version} • ${app.size}", fontSize = 11.sp, color = colors.secondaryText, maxLines = 1, softWrap = false)
             }
-            Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(colors.getButtonLightPill).padding(horizontal = 20.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(colors.getButtonLightPill).width(74.dp).height(30.dp), contentAlignment = Alignment.Center) {
                 Text(text = when { app.hasUpdate -> "Update"; app.isInstalled -> "Open"; else -> "Get" }, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = colors.appleBlue, maxLines = 1, softWrap = false)
             }
         }
-        HorizontalDivider(color = colors.hairlineDivider, thickness = 0.4.dp, modifier = Modifier.padding(start = 76.dp))
+        HorizontalDivider(color = colors.hairlineDivider, thickness = 0.33.dp, modifier = Modifier.padding(start = 76.dp))
     }
 }
 
@@ -144,7 +144,7 @@ fun OrbitTabContent(onTrackRepo: (String) -> Unit) {
                 Text(repo, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.primaryText)
                 Text("Active • Checking GitHub Releases", fontSize = 12.sp, color = colors.secondaryText)
                 Spacer(modifier = Modifier.height(8.dp))
-                HorizontalDivider(color = colors.hairlineDivider, thickness = 0.4.dp)
+                HorizontalDivider(color = colors.hairlineDivider, thickness = 0.33.dp)
             }
         }
     }
