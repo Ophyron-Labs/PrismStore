@@ -30,14 +30,14 @@ val DefaultRepoSeeds = listOf(
 object PrismNetworkEngine {
     suspend fun fetchLiveApp(context: Context, seed: RepoSeed): PrismApp? = withContext(Dispatchers.IO) {
         try {
-            val url = URL("https://https://github.com{seed.owner}/${seed.repo}/releases/latest")
+            val url = URL("https://api.github.com/repos/${seed.owner}/${seed.repo}/releases/latest")
             val conn = (url.openConnection() as HttpURLConnection).apply { setRequestProperty("Accept", "application/vnd.github+json"); connectTimeout = 7000; readTimeout = 7000 }
             if (conn.responseCode != 200) return@withContext null
             val json = JSONObject(conn.inputStream.bufferedReader().readText())
             val tag = json.optString("tag_name", "v1.0.0")
             val body = json.optString("body", "Latest official release from ${seed.owner}.").take(300)
             val assets = json.optJSONArray("assets")
-            var dlUrl = json.optString("html_url", "https://https://github.com{seed.owner}/${seed.repo}/releases")
+            var dlUrl = json.optString("html_url", "https://github.com/${seed.owner}/${seed.repo}/releases")
             var sizeMb = "15.0 MB"
             if (assets != null) {
                 for (i in 0 until assets.length()) {
