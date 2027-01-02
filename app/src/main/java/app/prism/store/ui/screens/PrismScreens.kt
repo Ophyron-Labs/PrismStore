@@ -146,6 +146,57 @@ fun SettingsScreen(themeMode: AppThemeMode, hazeState: HazeState, onThemeChange:
     }
 }
 
+
+@Composable
+fun UpdatesOnlyTabContent(apps: List<PrismApp>, hazeState: HazeState, onAppClick: (PrismApp) -> Unit) {
+    val colors = LocalPrismColors.current
+    val updatable = apps.filter { it.hasUpdate }
+    val installed = apps.filter { it.isInstalled && !it.hasUpdate }
+    LazyColumn(Modifier.fillMaxSize().haze(state = hazeState).statusBarsPadding(), contentPadding = PaddingValues(top = 18.dp, bottom = 100.dp, start = 18.dp, end = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text("Updates", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = colors.primaryText); if (updatable.isNotEmpty()) { Text("Update All", fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = colors.appleBlue) } } }
+        item { Text("Available Updates (${updatable.size})", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = colors.secondaryText) }
+        items(updatable, key = { it.id }) { app -> AppleStoreAppRow(app) { onAppClick(app) } }
+        item { Spacer(Modifier.height(6.dp)); Text("Recently Updated & Installed", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = colors.secondaryText) }
+        items(installed, key = { it.id }) { app -> AppleStoreAppRow(app) { onAppClick(app) } }
+    }
+}
+
+@Composable
+fun SearchTabContent(apps: List<PrismApp>, hazeState: HazeState, onOpenProfile: () -> Unit, onAppClick: (PrismApp) -> Unit) {
+    HomeTabContent(apps = apps, hazeState = hazeState, onOpenSettings = onOpenProfile, onOpenProfile = onOpenProfile, onAppClick = onAppClick)
+}
+
+@Composable
+fun SettingsScreen(themeMode: AppThemeMode, hazeState: HazeState, onThemeChange: (AppThemeMode) -> Unit, onWatchAdSupport: () -> Unit, onBuyCoffee: () -> Unit, onBack: () -> Unit) {
+    val colors = LocalPrismColors.current
+    Box(Modifier.fillMaxSize().background(colors.canvasBackground)) {
+        Column(Modifier.fillMaxSize().haze(state = hazeState).statusBarsPadding().verticalScroll(rememberScrollState()).padding(top = 62.dp, bottom = 100.dp, start = 18.dp, end = 18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text("Settings", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.secondaryGroupedBg).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("APPEARANCE THEME", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = colors.secondaryText)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(AppThemeMode.LIGHT to "Light", AppThemeMode.DARK to "Dark", AppThemeMode.OLED to "OLED").forEach { (m, label) ->
+                        val active = themeMode == m
+                        Box(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (active) colors.appleBlue else colors.canvasBackground).clickable { onThemeChange(m) }.padding(vertical = 9.dp), contentAlignment = Alignment.Center) { Text(label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (active) Color.White else colors.primaryText) }
+                    }
+                }
+            }
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.secondaryGroupedBg).padding(14.dp)) {
+                Text("Support Ophyron Labs", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
+                Text("Zero forced ads. Support Prism Store voluntarily:", fontSize = 12.5.sp, color = colors.secondaryText)
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(onClick = onWatchAdSupport, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp)) { Text("Watch Ad", color = colors.appleBlue, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                    Button(onClick = onBuyCoffee, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp), colors = ButtonDefaults.buttonColors(containerColor = colors.appleBlue)) { Text("Buy Coffee", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                }
+            }
+        }
+        PrismFrostedSurface(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp).size(40.dp).clip(CircleShape).clickable { onBack() }, hazeState, 20.dp, 0.dp) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = colors.primaryText, modifier = Modifier.size(20.dp)) }
+        }
+    }
+}
+
 @Composable
 fun ProfileScreen(installedCount: Int, hazeState: HazeState, onBack: () -> Unit) {
     val colors = LocalPrismColors.current
