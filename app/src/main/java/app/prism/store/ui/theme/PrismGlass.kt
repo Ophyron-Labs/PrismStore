@@ -10,12 +10,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import app.prism.store.ui.screens.PrismTab
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 @Composable
@@ -40,6 +42,98 @@ fun PrismFrostedSurface(
     )
 }
 
+// Exact Apple App Store "Get -> Circular Progress Ring -> Open" Animated Button
+@Composable
+fun AppleStoreDownloadButton(
+    isInstalledInitial: Boolean,
+    hasUpdateInitial: Boolean,
+    isHeroBlue: Boolean = false,
+    onCompleted: () -> Unit
+) {
+    val colors = LocalPrismColors.current
+    var state by remember(isInstalledInitial, hasUpdateInitial) {
+        mutableStateOf(
+            when {
+                hasUpdateInitial -> "UPDATE"
+                isInstalledInitial -> "OPEN"
+                else -> "GET"
+            }
+        )
+    }
+    var progress by remember { mutableFloatStateOf(0f) }
+
+    LaunchedEffect(state) {
+        if (state == "DOWNLOADING") {
+            progress = 0f
+            while (progress < 1f) {
+                delay(45)
+                progress = (progress + 0.05f).coerceAtMost(1f)
+            }
+            state = "OPEN"
+            onCompleted()
+        }
+    }
+
+    if (state == "DOWNLOADING") {
+        Box(
+            modifier = Modifier
+                .size(30.dp)
+                .clickable { state = "GET" },
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                drawCircle(
+                    color = colors.secondaryText.copy(alpha = 0.25f),
+                    style = Stroke(width = 2.6.dp.toPx())
+                )
+                drawArc(
+                    color = colors.appleBlue,
+                    startAngle = -90f,
+                    sweepAngle = 360f * progress,
+                    useCenter = false,
+                    style = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round)
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .size(9.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(colors.appleBlue)
+            )
+        }
+    } else {
+        val bg = if (isHeroBlue && state != "OPEN") colors.appleBlue else colors.getButtonPill
+        val txtColor = if (isHeroBlue && state != "OPEN") Color.White else colors.appleBlue
+        val label = when (state) {
+            "UPDATE" -> "Update"
+            "OPEN" -> "Open"
+            else -> "Get"
+        }
+        Box(
+            modifier = Modifier
+                .width(72.dp)
+                .height(29.dp)
+                .clip(RoundedCornerShape(50))
+                .background(bg)
+                .clickable {
+                    if (state == "GET" || state == "UPDATE") {
+                        state = "DOWNLOADING"
+                    }
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = label,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = txtColor,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
+    }
+}
+
 @Composable
 fun AppleFrostedDock(
     selectedTab: PrismTab,
@@ -54,7 +148,7 @@ fun AppleFrostedDock(
     val activeIdx = tabs.indexOf(selectedTab).coerceAtLeast(0)
     val slotWidth = if (dockWidthPx > 0f) dockWidthPx / tabs.size else 0f
     val targetX = if (isHolding && slotWidth > 0f) (dragX - slotWidth / 2f).coerceIn(0f, dockWidthPx - slotWidth) else activeIdx * slotWidth
-    val animatedX by animateFloatAsState(targetX, spring(0.85f, Spring.StiffnessMedium), label = "fx")
+    val animatedX by animateFloatAsState(targetX, spring(0.88f, Spring.StiffnessMediumLow), label = "fx")
 
     PrismFrostedSurface(modifier = modifier.fillMaxWidth(), cornerRadius = 34.dp, contentPadding = 5.dp) {
         Box(modifier = Modifier.fillMaxWidth().onSizeChanged { dockWidthPx = it.width.toFloat() }.pointerInput(tabs) {
