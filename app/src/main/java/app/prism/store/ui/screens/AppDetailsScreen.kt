@@ -33,9 +33,7 @@ fun AppDetailsScreen(app: PrismApp, onBack: () -> Unit, onDownloadClick: () -> U
                         Text(app.name, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = colors.primaryText, lineHeight = 26.sp)
                         Text(app.developer, fontSize = 15.sp, color = colors.secondaryText)
                     }
-                    Button(onClick = onDownloadClick, shape = RoundedCornerShape(50), contentPadding = PaddingValues(horizontal = 26.dp), modifier = Modifier.height(32.dp), colors = ButtonDefaults.buttonColors(containerColor = colors.appleBlue, contentColor = Color.White)) {
-                        Text(if (app.hasUpdate) "Update" else "Get", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    }
+                    AppleStoreDownloadButton(app.isInstalled, app.hasUpdate, isHeroBlue = true, onCompleted = onDownloadClick)
                 }
             }
             HorizontalDivider(color = colors.hairlineDivider, thickness = 0.35.dp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp))

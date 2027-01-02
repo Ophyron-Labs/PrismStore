@@ -33,7 +33,7 @@ class MainActivity : ComponentActivity() {
             var currentTab by remember { mutableStateOf(PrismTab.APPS) }
             var selectedApp by remember { mutableStateOf<PrismApp?>(null) }
             var activeOverlay by remember { mutableStateOf<String?>(null) }
-            var downloadedCount by remember { mutableIntStateOf(13) }
+            var downloadedCount by remember { mutableIntStateOf(27) }
             var xpEarned by remember { mutableIntStateOf(516) }
 
             val route: PrismRoute = when {
@@ -44,11 +44,7 @@ class MainActivity : ComponentActivity() {
             }
 
             BackHandler(enabled = route !is PrismRoute.Tab || currentTab != PrismTab.APPS) {
-                when {
-                    selectedApp != null -> selectedApp = null
-                    activeOverlay != null -> activeOverlay = null
-                    currentTab != PrismTab.APPS -> currentTab = PrismTab.APPS
-                }
+                when { selectedApp != null -> selectedApp = null; activeOverlay != null -> activeOverlay = null; currentTab != PrismTab.APPS -> currentTab = PrismTab.APPS }
             }
 
             val baseDensity = LocalDensity.current
@@ -62,23 +58,22 @@ class MainActivity : ComponentActivity() {
                                 val openingSub = targetState !is PrismRoute.Tab
                                 val closingSub = initialState !is PrismRoute.Tab && targetState is PrismRoute.Tab
                                 when {
-                                    openingSub -> (slideInHorizontally(tween(180)) { it / 2 } + fadeIn(tween(150))) togetherWith fadeOut(tween(100))
-                                    closingSub -> fadeIn(tween(150)) togetherWith (slideOutHorizontally(tween(180)) { it / 2 } + fadeOut(tween(120)))
-                                    else -> fadeIn(tween(50)) togetherWith fadeOut(tween(40))
+                                    openingSub -> (slideInHorizontally(tween(170)) { it / 2 } + fadeIn(tween(140))) togetherWith fadeOut(tween(90))
+                                    closingSub -> fadeIn(tween(140)) togetherWith (slideOutHorizontally(tween(170)) { it / 2 } + fadeOut(tween(110)))
+                                    else -> fadeIn(tween(40)) togetherWith fadeOut(tween(30))
                                 }
                             },
                             label = "prism_nav"
                         ) { target ->
                             when (target) {
-                                is PrismRoute.Details -> AppDetailsScreen(target.app, { selectedApp = null }, { downloadedCount++; xpEarned += 25; Toast.makeText(this@MainActivity, "Downloading ${target.app.name} (+25 XP)", Toast.LENGTH_SHORT).show() }, { Toast.makeText(this@MainActivity, "Sharing ${target.app.name}", Toast.LENGTH_SHORT).show() })
-                                PrismRoute.Settings -> SettingsScreen(themeMode, { themeMode = it }, { Toast.makeText(this@MainActivity, "Rewarded Ad (Milestone 5)", Toast.LENGTH_SHORT).show() }, { Toast.makeText(this@MainActivity, "Buy Coffee / UPI (Milestone 5)", Toast.LENGTH_SHORT).show() }, { activeOverlay = null })
+                                is PrismRoute.Details -> AppDetailsScreen(target.app, { selectedApp = null }, { downloadedCount++; xpEarned += 25; Toast.makeText(this@MainActivity, "Installed ${target.app.name} (+25 XP)", Toast.LENGTH_SHORT).show() }, { Toast.makeText(this@MainActivity, "Sharing ${target.app.name}", Toast.LENGTH_SHORT).show() })
+                                PrismRoute.Settings -> SettingsScreen(themeMode, { themeMode = it }, SamplePrismCatalogue, { downloadedCount++; xpEarned += 25 }) { activeOverlay = null }
                                 PrismRoute.Profile -> ProfileScreen(downloadedCount, xpEarned) { activeOverlay = null }
                                 is PrismRoute.Tab -> when (target.tab) {
-                                    PrismTab.APPS -> AppsTabContent(SamplePrismCatalogue, { activeOverlay = "settings" }, { activeOverlay = "profile" }, { downloadedCount++; xpEarned += 25 }) { selectedApp = it }
-                                    PrismTab.PC -> PcTabContent(SamplePrismCatalogue, { downloadedCount++; xpEarned += 25 }) { selectedApp = it }
-                                    PrismTab.TV -> TvTabContent(SamplePrismCatalogue, { downloadedCount++; xpEarned += 25 }) { selectedApp = it }
-                                    PrismTab.DEV -> DevTabContent { Toast.makeText(this@MainActivity, "Added: $it", Toast.LENGTH_SHORT).show() }
-                                    PrismTab.SEARCH -> SearchTabContent(SamplePrismCatalogue, { activeOverlay = "profile" }, { downloadedCount++; xpEarned += 25 }) { selectedApp = it }
+                                    PrismTab.APPS -> AppsTabContent(SamplePrismCatalogue, { activeOverlay = "settings" }, { activeOverlay = "profile" }, { activeOverlay = "settings" }, { currentTab = PrismTab.DEV }, { downloadedCount++; xpEarned += 25 }) { selectedApp = it }
+                                    PrismTab.PC -> PcTabContent(SamplePrismCatalogue, { activeOverlay = "settings" }, { activeOverlay = "profile" }, { currentTab = PrismTab.DEV }, { downloadedCount++; xpEarned += 25 }) { selectedApp = it }
+                                    PrismTab.TV -> TvTabContent(SamplePrismCatalogue, { activeOverlay = "settings" }, { activeOverlay = "profile" }, { downloadedCount++; xpEarned += 25 }) { selectedApp = it }
+                                    PrismTab.DEV -> DevTabContent({ activeOverlay = "settings" }, { activeOverlay = "profile" }, { xpEarned += 50; Toast.makeText(this@MainActivity, "+50 XP! Fuel the Code", Toast.LENGTH_SHORT).show() }) { Toast.makeText(this@MainActivity, "Tracked: $it", Toast.LENGTH_SHORT).show() }
                                 }
                             }
                         }
@@ -86,7 +81,7 @@ class MainActivity : ComponentActivity() {
                         AppleFrostedDock(
                             selectedTab = currentTab,
                             onSelectTab = { selectedApp = null; activeOverlay = null; currentTab = it },
-                            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp)
+                            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 24.dp, vertical = 10.dp)
                         )
                     }
                 }
