@@ -113,3 +113,25 @@ fun HomeTabContent(apps: List<PrismApp>, hazeState: HazeState, onOpenSettings: (
         }
     }
 }
+
+@Composable
+fun ProfileScreen(installedCount: Int, hazeState: HazeState, onBack: () -> Unit) {
+    val colors = LocalPrismColors.current
+    Box(Modifier.fillMaxSize().background(colors.canvasBackground)) {
+        Column(Modifier.fillMaxSize().haze(state = hazeState).statusBarsPadding().verticalScroll(rememberScrollState()).padding(top = 62.dp, bottom = 100.dp, start = 18.dp, end = 18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text("Profile & Account", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.secondaryGroupedBg).padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Box(Modifier.size(54.dp).clip(CircleShape).background(colors.appleBlue), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Person, null, tint = Color.White, modifier = Modifier.size(28.dp)) }
+                Column { Text("Ophyron User", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = colors.primaryText); Text("Prism Store • Open-Source Edition", fontSize = 12.5.sp, color = colors.secondaryText) }
+            }
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.secondaryGroupedBg).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("LIBRARY SUMMARY", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = colors.secondaryText)
+                Text("Tracked & Installed Apps: $installedCount", fontSize = 14.sp, color = colors.primaryText)
+                Text("Device Architecture: arm64-v8a", fontSize = 14.sp, color = colors.primaryText)
+            }
+        }
+        PrismFrostedSurface(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp).size(40.dp).clip(CircleShape).clickable { onBack() }, hazeState, 20.dp, 0.dp) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = colors.primaryText, modifier = Modifier.size(20.dp)) }
+        }
+    }
+}
