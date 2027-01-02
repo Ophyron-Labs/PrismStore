@@ -16,38 +16,25 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import app.prism.store.ui.screens.PrismTab
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeChild
-import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
-import dev.chrisbanes.haze.materials.HazeMaterials
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 fun PrismFrostedSurface(
     modifier: Modifier = Modifier,
-    hazeState: HazeState? = null,
     cornerRadius: Dp = 32.dp,
     contentPadding: Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = LocalPrismColors.current
     val shape = RoundedCornerShape(cornerRadius)
-    val rimBrush = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.90f), colors.frostedBorder))
+    val rimBrush = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.85f), colors.frostedBorder))
 
     Column(
         modifier = modifier
-            .shadow(if (colors.canvasBackground == Color.White) 12.dp else 5.dp, shape, ambientColor = Color.Black.copy(0.08f), spotColor = Color.Black.copy(0.12f))
+            .shadow(if (colors.canvasBackground == Color.White) 10.dp else 4.dp, shape, ambientColor = Color.Black.copy(0.08f), spotColor = Color.Black.copy(0.10f))
             .clip(shape)
-            .then(
-                if (hazeState != null) {
-                    Modifier.hazeChild(state = hazeState, style = HazeMaterials.ultraThin(containerColor = colors.frostedSurface))
-                } else {
-                    Modifier.background(colors.frostedSurface)
-                }
-            )
-            .background(colors.frostedSurface.copy(alpha = 0.65f))
-            .border(0.8.dp, rimBrush, shape)
+            .background(colors.frostedSurface)
+            .border(0.7.dp, rimBrush, shape)
             .padding(contentPadding),
         content = content
     )
@@ -56,7 +43,6 @@ fun PrismFrostedSurface(
 @Composable
 fun AppleFrostedDock(
     selectedTab: PrismTab,
-    hazeState: HazeState,
     onSelectTab: (PrismTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -68,10 +54,9 @@ fun AppleFrostedDock(
     val activeIdx = tabs.indexOf(selectedTab).coerceAtLeast(0)
     val slotWidth = if (dockWidthPx > 0f) dockWidthPx / tabs.size else 0f
     val targetX = if (isHolding && slotWidth > 0f) (dragX - slotWidth / 2f).coerceIn(0f, dockWidthPx - slotWidth) else activeIdx * slotWidth
-    val animatedX by animateFloatAsState(targetX, spring(0.82f, Spring.StiffnessMedium), label = "fx")
-    val pillScale by animateFloatAsState(if (isHolding) 1.07f else 1f, spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMedium), label = "ps")
+    val animatedX by animateFloatAsState(targetX, spring(0.85f, Spring.StiffnessMedium), label = "fx")
 
-    PrismFrostedSurface(modifier = modifier.fillMaxWidth(), hazeState = hazeState, cornerRadius = 34.dp, contentPadding = 5.dp) {
+    PrismFrostedSurface(modifier = modifier.fillMaxWidth(), cornerRadius = 34.dp, contentPadding = 5.dp) {
         Box(modifier = Modifier.fillMaxWidth().onSizeChanged { dockWidthPx = it.width.toFloat() }.pointerInput(tabs) {
             detectDragGestures(
                 onDragStart = { isHolding = true; dragX = it.x },
@@ -85,18 +70,16 @@ fun AppleFrostedDock(
                     modifier = Modifier
                         .offset { IntOffset(animatedX.roundToInt(), 0) }
                         .width(with(LocalDensity.current) { slotWidth.toDp() })
-                        .height(50.dp)
-                        .graphicsLayer { scaleX = pillScale; scaleY = pillScale }
-                        .clip(RoundedCornerShape(28.dp))
-                        .background(if (colors.canvasBackground == Color.White) Color(0xFFE5E5EA).copy(alpha = 0.78f) else Color.White.copy(alpha = 0.16f))
-                        .border(0.6.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(28.dp))
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(26.dp))
+                        .background(if (colors.canvasBackground == Color.White) Color(0xFFE5E5EA).copy(alpha = 0.85f) else Color.White.copy(alpha = 0.15f))
                 )
             }
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 tabs.forEachIndexed { idx, tab ->
                     val sel = selectedTab == tab
                     Column(
-                        modifier = Modifier.weight(1f).height(50.dp).pointerInput(tab) {
+                        modifier = Modifier.weight(1f).height(48.dp).pointerInput(tab) {
                             detectTapGestures(
                                 onPress = { isHolding = true; dragX = (idx + 0.5f) * slotWidth; tryAwaitRelease(); isHolding = false },
                                 onTap = { onSelectTab(tab) }
@@ -105,7 +88,7 @@ fun AppleFrostedDock(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        Icon(tab.icon, tab.label, tint = if (sel) colors.appleBlue else colors.primaryText.copy(0.85f), modifier = Modifier.size(21.dp))
+                        Icon(tab.icon, tab.label, tint = if (sel) colors.appleBlue else colors.primaryText.copy(0.85f), modifier = Modifier.size(20.dp))
                         Spacer(Modifier.height(2.dp))
                         Text(tab.label, fontSize = 10.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, color = if (sel) colors.appleBlue else colors.primaryText.copy(0.85f), maxLines = 1)
                     }
