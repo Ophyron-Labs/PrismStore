@@ -4,7 +4,7 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBackIosNew
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.IosShare
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.*
@@ -93,7 +93,7 @@ fun AppDetailsScreen(app: PrismApp, onBack: () -> Unit, onDownloadClick: () -> U
         ) {
             PrismFrostedSurface(Modifier.size(40.dp).clip(CircleShape).clickable { onBack() }, 20.dp, 0.dp) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBackIosNew, "Back", tint = colors.primaryText, modifier = Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = colors.primaryText, modifier = Modifier.size(18.dp))
                 }
             }
             PrismFrostedSurface(Modifier.size(40.dp).clip(CircleShape).clickable { onShareClick() }, 20.dp, 0.dp) {

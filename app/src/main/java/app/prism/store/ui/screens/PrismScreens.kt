@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBackIosNew
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -197,7 +197,7 @@ fun SearchTabContent(apps: List<PrismApp>, onOpenProfile: () -> Unit, onAppClick
 fun SettingsScreen(themeMode: AppThemeMode, onThemeChange: (AppThemeMode) -> Unit, onWatchAdSupport: () -> Unit, onBuyCoffee: () -> Unit, onBack: () -> Unit) {
     val colors = LocalPrismColors.current
     Column(Modifier.fillMaxSize().background(colors.canvasBackground).statusBarsPadding().verticalScroll(rememberScrollState()).padding(top = 18.dp, bottom = 100.dp, start = 18.dp, end = 18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        TextButton(onClick = onBack, contentPadding = PaddingValues(0.dp)) { Icon(Icons.AutoMirrored.Rounded.ArrowBackIosNew, "Back", tint = colors.appleBlue, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Back", color = colors.appleBlue, fontSize = 16.sp) }
+        TextButton(onClick = onBack, contentPadding = PaddingValues(0.dp)) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = colors.appleBlue, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Back", color = colors.appleBlue, fontSize = 16.sp) }
         Text("Settings", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.secondaryGroupedBg).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("APPEARANCE THEME", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = colors.secondaryText)
@@ -224,7 +224,7 @@ fun SettingsScreen(themeMode: AppThemeMode, onThemeChange: (AppThemeMode) -> Uni
 fun ProfileScreen(installedCount: Int, onBack: () -> Unit) {
     val colors = LocalPrismColors.current
     Column(Modifier.fillMaxSize().background(colors.canvasBackground).statusBarsPadding().verticalScroll(rememberScrollState()).padding(top = 18.dp, bottom = 100.dp, start = 18.dp, end = 18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        TextButton(onClick = onBack, contentPadding = PaddingValues(0.dp)) { Icon(Icons.AutoMirrored.Rounded.ArrowBackIosNew, "Back", tint = colors.appleBlue, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Back", color = colors.appleBlue, fontSize = 16.sp) }
+        TextButton(onClick = onBack, contentPadding = PaddingValues(0.dp)) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = colors.appleBlue, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Back", color = colors.appleBlue, fontSize = 16.sp) }
         Text("Profile & Account", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.secondaryGroupedBg).padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Box(Modifier.size(54.dp).clip(CircleShape).background(colors.appleBlue), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Person, null, tint = Color.White, modifier = Modifier.size(28.dp)) }
