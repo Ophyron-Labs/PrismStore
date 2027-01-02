@@ -55,97 +55,66 @@ fun HomeTabContent(apps: List<PrismApp>, hazeState: HazeState, onOpenSettings: (
     val colors = LocalPrismColors.current
     var query by remember { mutableStateOf("") }
     val cards = listOf(Triple("Top Downloaded\nApps", Color(0xFF4FC3F7), Color(0xFF0288D1)), Triple("Top Open-Source\nTools", Color(0xFFFFB74D), Color(0xFFF57C00)), Triple("Privacy &\nSecurity", Color(0xFF4DB6AC), Color(0xFF00796B)), Triple("Customization\n& Launchers", Color(0xFF9575CD), Color(0xFF512DA8)))
-
     LazyColumn(Modifier.fillMaxSize().haze(state = hazeState).statusBarsPadding(), contentPadding = PaddingValues(top = 18.dp, bottom = 100.dp, start = 18.dp, end = 18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item(key = "home_header") {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Column {
-                    Text("Prism Store", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
-                    Text("A Product Of Ophyron", fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = colors.secondaryText)
-                }
+                Column { Text("Prism Store", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = colors.primaryText); Text("A Product Of Ophyron", fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = colors.secondaryText) }
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     IconButton(onClick = onOpenSettings, modifier = Modifier.size(38.dp).clip(CircleShape).background(colors.secondaryGroupedBg)) { Icon(Icons.Outlined.Settings, "Settings", tint = colors.primaryText, modifier = Modifier.size(20.dp)) }
                     IconButton(onClick = onOpenProfile, modifier = Modifier.size(38.dp).clip(CircleShape).background(colors.secondaryGroupedBg)) { Icon(Icons.Rounded.Person, "Profile", tint = colors.appleBlue, modifier = Modifier.size(20.dp)) }
                 }
             }
             Spacer(Modifier.height(14.dp))
-            TextField(
-                value = query,
-                onValueChange = { query = it },
-                placeholder = { Text("Apps, GitHub Repos, and More", color = colors.secondaryText, fontSize = 14.sp, maxLines = 1) },
-                leadingIcon = { Icon(Icons.Rounded.Search, null, tint = colors.secondaryText, modifier = Modifier.size(20.dp)) },
-                trailingIcon = { Icon(Icons.Rounded.Mic, null, tint = colors.secondaryText, modifier = Modifier.size(20.dp)) },
-                singleLine = true,
-                shape = RoundedCornerShape(14.dp),
-                colors = TextFieldDefaults.colors(focusedContainerColor = colors.secondaryGroupedBg, unfocusedContainerColor = colors.secondaryGroupedBg, focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent, focusedTextColor = colors.primaryText, unfocusedTextColor = colors.primaryText),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-            )
+            TextField(value = query, onValueChange = { query = it }, placeholder = { Text("Apps, GitHub Repos, and More", color = colors.secondaryText, fontSize = 14.sp, maxLines = 1) }, leadingIcon = { Icon(Icons.Rounded.Search, null, tint = colors.secondaryText, modifier = Modifier.size(20.dp)) }, trailingIcon = { Icon(Icons.Rounded.Mic, null, tint = colors.secondaryText, modifier = Modifier.size(20.dp)) }, singleLine = true, shape = RoundedCornerShape(14.dp), colors = TextFieldDefaults.colors(focusedContainerColor = colors.secondaryGroupedBg, unfocusedContainerColor = colors.secondaryGroupedBg, focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent, focusedTextColor = colors.primaryText, unfocusedTextColor = colors.primaryText), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp))
         }
         item(key = "suggested_title") { Text("Suggested >", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = colors.primaryText) }
-        items(apps.filter { it.name.contains(query, true) || it.developer.contains(query, true) }, key = { it.id }) { app ->
-            AppleStoreAppRow(app) { onAppClick(app) }
-        }
+        items(apps.filter { it.name.contains(query, true) || it.developer.contains(query, true) }, key = { it.id }) { app -> AppleStoreAppRow(app) { onAppClick(app) } }
         if (query.isBlank()) {
             item(key = "browse_grid") {
                 Text("Browse >", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
                 Spacer(Modifier.height(10.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    cards.chunked(2).forEach { row ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            row.forEach { (title, c1, c2) ->
-                                Box(Modifier.weight(1f).height(96.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(c1, c2))).padding(12.dp), contentAlignment = Alignment.BottomStart) {
-                                    Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White, lineHeight = 18.sp)
-                                }
-                            }
-                        }
-                    }
+                    cards.chunked(2).forEach { row -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) { row.forEach { (title, c1, c2) -> Box(Modifier.weight(1f).height(96.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(c1, c2))).padding(12.dp), contentAlignment = Alignment.BottomStart) { Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White, lineHeight = 18.sp) } } } }
                 }
             }
         }
     }
 }
-                Text("Tracked & Installed Apps: $installedCount", fontSize = 14.sp, color = colors.primaryText)
-                Text("Device Architecture: arm64-v8a", fontSize = 14.sp, color = colors.primaryText)
+
+@Composable
+fun AppsTabContent(apps: List<PrismApp>, hazeState: HazeState, onAppClick: (PrismApp) -> Unit) {
+    val colors = LocalPrismColors.current
+    var selectedCat by remember { mutableStateOf("All") }
+    val cats = listOf("All", "Tools", "Media", "Privacy", "Customization")
+    LazyColumn(Modifier.fillMaxSize().haze(state = hazeState).statusBarsPadding(), contentPadding = PaddingValues(top = 18.dp, bottom = 100.dp, start = 18.dp, end = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item {
+            Text("Apps", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                cats.forEach { cat -> val active = selectedCat == cat; Box(Modifier.clip(RoundedCornerShape(50)).background(if (active) colors.appleBlue else colors.secondaryGroupedBg).clickable { selectedCat = cat }.padding(horizontal = 15.dp, vertical = 7.dp)) { Text(cat, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (active) Color.White else colors.primaryText) } }
             }
         }
-        PrismFrostedSurface(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp).size(40.dp).clip(CircleShape).clickable { onBack() }, hazeState, 20.dp, 0.dp) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = colors.primaryText, modifier = Modifier.size(20.dp)) }
-        }
+        items(apps.filter { selectedCat == "All" || it.category == selectedCat }, key = { it.id }) { app -> AppleStoreAppRow(app) { onAppClick(app) } }
     }
 }
-
 
 @Composable
-fun SettingsScreen(themeMode: AppThemeMode, hazeState: HazeState, onThemeChange: (AppThemeMode) -> Unit, onWatchAdSupport: () -> Unit, onBuyCoffee: () -> Unit, onBack: () -> Unit) {
+fun OrbitTabContent(hazeState: HazeState, onTrackRepo: (String) -> Unit) {
     val colors = LocalPrismColors.current
-    Box(Modifier.fillMaxSize().background(colors.canvasBackground)) {
-        Column(Modifier.fillMaxSize().haze(state = hazeState).statusBarsPadding().verticalScroll(rememberScrollState()).padding(top = 62.dp, bottom = 100.dp, start = 18.dp, end = 18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("Settings", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.secondaryGroupedBg).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("APPEARANCE THEME", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = colors.secondaryText)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(AppThemeMode.LIGHT to "Light", AppThemeMode.DARK to "Dark", AppThemeMode.OLED to "OLED").forEach { (m, label) ->
-                        val active = themeMode == m
-                        Box(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (active) colors.appleBlue else colors.canvasBackground).clickable { onThemeChange(m) }.padding(vertical = 9.dp), contentAlignment = Alignment.Center) { Text(label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (active) Color.White else colors.primaryText) }
-                    }
-                }
-            }
+    var url by remember { mutableStateOf("") }
+    val repos = remember { mutableStateListOf("https://github.com", "https://github.com") }
+    LazyColumn(Modifier.fillMaxSize().haze(state = hazeState).statusBarsPadding(), contentPadding = PaddingValues(top = 18.dp, bottom = 100.dp, start = 18.dp, end = 18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item { Text("Orbit", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = colors.primaryText); Text("Add any GitHub, GitLab, or Codeberg repository URL.", fontSize = 13.5.sp, color = colors.secondaryText) }
+        item {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.secondaryGroupedBg).padding(14.dp)) {
-                Text("Support Ophyron Labs", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
-                Text("Zero forced ads. Support Prism Store voluntarily:", fontSize = 12.5.sp, color = colors.secondaryText)
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedButton(onClick = onWatchAdSupport, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp)) { Text("Watch Ad", color = colors.appleBlue, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
-                    Button(onClick = onBuyCoffee, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp), colors = ButtonDefaults.buttonColors(containerColor = colors.appleBlue)) { Text("Buy Coffee", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
-                }
+                OutlinedTextField(value = url, onValueChange = { url = it }, placeholder = { Text("https://github.com", color = colors.secondaryText, fontSize = 13.5.sp) }, singleLine = true, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(10.dp))
+                Button(onClick = { if (url.isNotBlank()) { repos.add(0, url.trim()); onTrackRepo(url.trim()); url = "" } }, modifier = Modifier.fillMaxWidth().height(42.dp), shape = RoundedCornerShape(10.dp), colors = ButtonDefaults.buttonColors(containerColor = colors.appleBlue, contentColor = Color.White)) { Text("Track Repository", fontWeight = FontWeight.Bold, fontSize = 14.sp) }
             }
         }
-        PrismFrostedSurface(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp).size(40.dp).clip(CircleShape).clickable { onBack() }, hazeState, 20.dp, 0.dp) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = colors.primaryText, modifier = Modifier.size(20.dp)) }
-        }
+        items(repos) { repo -> Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) { Text(repo, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.primaryText); Text("Active • Checking GitHub Releases", fontSize = 12.sp, color = colors.secondaryText); Spacer(Modifier.height(6.dp)); HorizontalDivider(color = colors.hairlineDivider, thickness = 0.33.dp) } }
     }
 }
-
 
 @Composable
 fun UpdatesOnlyTabContent(apps: List<PrismApp>, hazeState: HazeState, onAppClick: (PrismApp) -> Unit) {
