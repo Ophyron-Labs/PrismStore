@@ -15,20 +15,22 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.unit.*
 import app.prism.store.ui.theme.*
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.haze
 
 @Composable
-fun AppDetailsScreen(app: PrismApp, onBack: () -> Unit, onDownloadClick: () -> Unit, onShareClick: () -> Unit) {
+fun AppDetailsScreen(app: PrismApp, hazeState: HazeState, onBack: () -> Unit, onDownloadClick: () -> Unit, onShareClick: () -> Unit) {
     val colors = LocalPrismColors.current
     val scrollState = rememberScrollState()
     var expandNotes by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize().background(colors.canvasBackground)) {
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(scrollState).padding(top = 92.dp, bottom = 105.dp)) {
-            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Box(modifier = Modifier.size(112.dp).clip(RoundedCornerShape(25.dp)).background(Brush.linearGradient(listOf(Color(0xFF2C2C2E), Color(0xFF141416)))).border(0.4.dp, colors.hairlineDivider, RoundedCornerShape(25.dp)), contentAlignment = Alignment.Center) {
-                    Text(app.name.take(1), fontSize = 44.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        Column(modifier = Modifier.fillMaxSize().haze(state = hazeState).verticalScroll(scrollState).statusBarsPadding().padding(top = 62.dp, bottom = 105.dp)) {
+            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Box(modifier = Modifier.size(108.dp).clip(RoundedCornerShape(24.dp)).background(Brush.linearGradient(listOf(Color(0xFF2C2C2E), Color(0xFF141416)))).border(0.4.dp, colors.hairlineDivider, RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) {
+                    Text(app.name.take(1), fontSize = 42.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
-                Column(modifier = Modifier.weight(1f).height(112.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                Column(modifier = Modifier.weight(1f).height(108.dp), verticalArrangement = Arrangement.SpaceBetween) {
                     Column {
                         Text(app.name, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = colors.primaryText, lineHeight = 26.sp)
                         Text(app.developer, fontSize = 15.sp, color = colors.secondaryText)
@@ -38,8 +40,8 @@ fun AppDetailsScreen(app: PrismApp, onBack: () -> Unit, onDownloadClick: () -> U
                     }
                 }
             }
-            HorizontalDivider(color = colors.hairlineDivider, thickness = 0.35.dp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp))
-            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(22.dp), verticalAlignment = Alignment.CenterVertically) {
+            HorizontalDivider(color = colors.hairlineDivider, thickness = 0.35.dp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp))
+            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(22.dp), verticalAlignment = Alignment.CenterVertically) {
                 AppleMetric("VERSION", app.version.removePrefix("v"), "Latest")
                 VerticalDivider(Modifier.height(32.dp), color = colors.hairlineDivider)
                 AppleMetric("ARCHITECTURE", app.abi, "Supported")
@@ -50,18 +52,18 @@ fun AppDetailsScreen(app: PrismApp, onBack: () -> Unit, onDownloadClick: () -> U
                 VerticalDivider(Modifier.height(32.dp), color = colors.hairlineDivider)
                 AppleMetric("SOURCE", app.sourceProvider, "Verified")
             }
-            HorizontalDivider(color = colors.hairlineDivider, thickness = 0.35.dp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp))
-            Text("Preview", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = colors.primaryText, modifier = Modifier.padding(horizontal = 20.dp))
+            HorizontalDivider(color = colors.hairlineDivider, thickness = 0.35.dp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp))
+            Text("Preview", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = colors.primaryText, modifier = Modifier.padding(horizontal = 18.dp))
             Spacer(Modifier.height(10.dp))
-            Row(modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 listOf("Native Frosted UI", "Direct GitHub Releases", "SHA-256 Verified").forEachIndexed { idx, cap ->
-                    Box(modifier = Modifier.width(185.dp).height(320.dp).clip(RoundedCornerShape(22.dp)).background(colors.secondaryGroupedBg).border(0.5.dp, colors.hairlineDivider, RoundedCornerShape(22.dp)).padding(16.dp), contentAlignment = Alignment.BottomStart) {
+                    Box(modifier = Modifier.width(180.dp).height(310.dp).clip(RoundedCornerShape(22.dp)).background(colors.secondaryGroupedBg).border(0.5.dp, colors.hairlineDivider, RoundedCornerShape(22.dp)).padding(16.dp), contentAlignment = Alignment.BottomStart) {
                         Column { Text("0${idx + 1}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = colors.appleBlue); Text(cap, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = colors.primaryText) }
                     }
                 }
             }
-            HorizontalDivider(color = colors.hairlineDivider, thickness = 0.35.dp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp))
-            Column(modifier = Modifier.padding(horizontal = 20.dp).clickable { expandNotes = !expandNotes }) {
+            HorizontalDivider(color = colors.hairlineDivider, thickness = 0.35.dp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp))
+            Column(modifier = Modifier.padding(horizontal = 18.dp).clickable { expandNotes = !expandNotes }) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("What's New", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
                     Text("Version ${app.version}", fontSize = 13.sp, color = colors.secondaryText)
@@ -69,8 +71,8 @@ fun AppDetailsScreen(app: PrismApp, onBack: () -> Unit, onDownloadClick: () -> U
                 Spacer(Modifier.height(8.dp))
                 Text(app.releaseNotes, fontSize = 14.sp, color = colors.primaryText.copy(0.85f), maxLines = if (expandNotes) 20 else 3, lineHeight = 20.sp)
             }
-            HorizontalDivider(color = colors.hairlineDivider, thickness = 0.35.dp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp))
-            Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+            HorizontalDivider(color = colors.hairlineDivider, thickness = 0.35.dp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp))
+            Column(modifier = Modifier.padding(horizontal = 18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(Icons.Rounded.VerifiedUser, null, tint = colors.appleBlue, modifier = Modifier.size(18.dp))
                     Text("App Privacy & SHA-256", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
@@ -85,18 +87,17 @@ fun AppDetailsScreen(app: PrismApp, onBack: () -> Unit, onDownloadClick: () -> U
             }
         }
 
-        // Exact 8th Image Floating Top Bar (Circular Frosted Back Left + Circular Frosted Share Right)
         Row(
-            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            PrismFrostedSurface(Modifier.size(40.dp).clip(CircleShape).clickable { onBack() }, 20.dp, 0.dp) {
+            PrismFrostedSurface(Modifier.size(40.dp).clip(CircleShape).clickable { onBack() }, hazeState, 20.dp, 0.dp) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = colors.primaryText, modifier = Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = colors.primaryText, modifier = Modifier.size(20.dp))
                 }
             }
-            PrismFrostedSurface(Modifier.size(40.dp).clip(CircleShape).clickable { onShareClick() }, 20.dp, 0.dp) {
+            PrismFrostedSurface(Modifier.size(40.dp).clip(CircleShape).clickable { onShareClick() }, hazeState, 20.dp, 0.dp) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.IosShare, "Share", tint = colors.primaryText, modifier = Modifier.size(19.dp))
                 }
